@@ -378,6 +378,7 @@ found:;
 	}
 
 	assert(false); // This should never be reached if 'cmd_exec_inplace' succeeds.
+	return -1;
 }
 
 static void destroy(void) {

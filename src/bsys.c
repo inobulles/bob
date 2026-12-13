@@ -261,6 +261,7 @@ int bsys_sh(bsys_t const* bsys, int argc, char* argv[]) {
 	}
 
 	assert(false); // This should never be reached if 'cmd_exec_inplace' succeeds.
+	return -1;
 }
 
 int bsys_install(bsys_t const* bsys) {
