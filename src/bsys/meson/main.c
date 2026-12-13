@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: MIT
-// Copyright (c) 2024 Aymeric Wibo
+// Copyright (c) 2024-2026 Aymeric Wibo
 
 #include <common.h>
 
+#include <alloc.h>
 #include <bsys.h>
 #include <cmd.h>
 #include <fsutil.h>
@@ -33,27 +34,52 @@ static int setup(void) {
 }
 
 static int configure(bool force_regen) {
-	cmd_t CMD_CLEANUP cmd = {0};
-	cmd_create(&cmd, "meson", "setup", NULL);
+	// Check if already configured (this is the same check mesonbuild/msetup.py does).
 
-	if (force_regen) {
-		cmd_add(&cmd, "--reconfigure");
+	char* STR_CLEANUP coredata_path = NULL;
+	asprintf_c(&coredata_path, "%s/meson-private/coredata.dat", bsys_out_path);
+	bool const configured = access(coredata_path, F_OK) != -1;
+
+	// If not yet configured or doing force regen, run setup.
+	// Otherwise, just do configure (if config options change this will automatically reconfigure).
+
+	cmd_t CMD_CLEANUP cmd = {0};
+
+	if (!configured || force_regen) {
+		cmd_create(&cmd, "meson", "setup", NULL);
+
+		if (force_regen) {
+			cmd_add(&cmd, "--reconfigure");
+		}
+
+		cmd_add(&cmd, bsys_out_path);
 	}
 
-	cmd_add(&cmd, bsys_out_path);
+	else {
+		cmd_create(&cmd, "meson", "configure", bsys_out_path, NULL);
+	}
+
+	// Add all our config options.
+
 	cmd_addf(&cmd, "-Dprefix=%s", install_prefix);
+
+	for (size_t i = 0; i < dep_config_count; i++) {
+		cmd_addf(&cmd, "-D%s=%s", dep_config_keys[i], dep_config_vals[i]);
+	}
+
+	// Run!
 
 	cmd_set_redirect(&cmd, CMD_NO_REDIRECT, CMD_NO_FORCE_REDIRECT);
 	return cmd_exec(&cmd);
 }
 
 static int build(void) {
-	LOG_INFO("Meson setup...");
+	LOG_INFO("Meson configure...");
 
-	// We don't check for failure here, because if we've already run setup, this will fail saying we don't need to run this again.
-	// If there is a real error, it will be caught by the Ninja build anyway.
-
-	configure(false);
+	if (configure(false) < 0) {
+		LOG_FATAL("Meson configure failed.");
+		return -1;
+	}
 
 	LOG_INFO("Ninja build...");
 
@@ -119,4 +145,5 @@ bsys_t const BSYS_MESON = {
 	.setup = setup,
 	.build = build,
 	.install = install,
+	.supports_config = true,
 };
