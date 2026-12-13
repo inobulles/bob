@@ -63,6 +63,11 @@ static int configure(bool force_regen) {
 
 	cmd_addf(&cmd, "-Dprefix=%s", install_prefix);
 
+	// Meson sometimes defaults to some other directories (e.g. 'lib/<triple>'), so just force it to lib.
+	// Not really necessary for Bob anyway because we already segregate prefixes per OS/architecture.
+
+	cmd_add(&cmd, "-Dlibdir=lib");
+
 	for (size_t i = 0; i < dep_config_count; i++) {
 		cmd_addf(&cmd, "-D%s=%s", dep_config_keys[i], dep_config_vals[i]);
 	}
