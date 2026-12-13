@@ -32,11 +32,11 @@ static int setup(void) {
 	return 0;
 }
 
-static int configure(bool reconfigure) {
+static int configure(bool force_regen) {
 	cmd_t CMD_CLEANUP cmd = {0};
 	cmd_create(&cmd, "meson", "setup", NULL);
 
-	if (reconfigure) {
+	if (force_regen) {
 		cmd_add(&cmd, "--reconfigure");
 	}
 
