@@ -23,7 +23,7 @@
  *
  * Should always be one higher than the latest tag, unless we are the commit of that tag itself.
  */
-#define VERSION "v0.2.29"
+#define VERSION "v0.2.30"
 
 /**
  * Bob build ID.
