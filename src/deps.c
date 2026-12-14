@@ -101,7 +101,7 @@ static bool next_batch(
 	dep_node_t* tree,
 	dep_node_t** leaves,
 	size_t* leaf_count,
-	char** already_built,
+	dep_node_t** already_built,
 	size_t* already_built_count
 ) {
 	if (tree->is_root) {
@@ -113,13 +113,16 @@ static bool next_batch(
 
 	if (tree->built_deps) {
 		for (size_t i = 0; i < *already_built_count; i++) {
-			if (strcmp(tree->path, already_built[i]) == 0) {
+			if (
+				strcmp(tree->path, already_built[i]->path) == 0 &&
+				strcmp(tree->build_path, already_built[i]->build_path) == 0
+			) {
 				return true;
 			}
 		}
 
 		leaves[(*leaf_count)++] = tree;
-		already_built[(*already_built_count)++] = tree->path;
+		already_built[(*already_built_count)++] = tree;
 
 		return true;
 	}
@@ -148,7 +151,7 @@ int deps_build(dep_node_t* tree) {
 
 	size_t const total_node_count = reset_built_deps(tree);
 
-	char* already_built[total_node_count + 1]; // XXX +1 because zero-length VLA is UB.
+	dep_node_t* already_built[total_node_count + 1]; // XXX +1 because zero-length VLA is UB.
 	size_t already_built_count = 0;
 
 	for (;;) {
