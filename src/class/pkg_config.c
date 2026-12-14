@@ -54,13 +54,9 @@ static int eval(char const* fn, char const* flag, char* module, pkg_config_cooki
 	char* out = orig_out;
 	char* tok;
 
-	while ((tok = strsep(&out, " ")) != NULL) {
-		// Trim in case last token (which is just before a newline).
-
-		size_t const len = strlen(tok);
-
-		if (tok[len - 1] == '\n') {
-			tok[len - 1] = '\0';
+	while ((tok = strsep(&out, " \t\n")) != NULL) {
+		if (*tok == '\0') {
+			continue;
 		}
 
 		// Add token to vector.
