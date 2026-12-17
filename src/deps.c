@@ -1,14 +1,16 @@
 // SPDX-License-Identifier: MIT
-// Copyright (c) 2024-2025 Aymeric Wibo
+// Copyright (c) 2024-2026 Aymeric Wibo
 
 #include <common.h>
 
+#include <alloc.h>
 #include <cmd.h>
 #include <deps.h>
 #include <fsutil.h>
 #include <logging.h>
 #include <ncpu.h>
 #include <pool.h>
+#include <str.h>
 
 #include <assert.h>
 #include <sys/param.h>
@@ -30,6 +32,13 @@ static bool build_task(void* data) {
 		if (human++ == NULL) {
 			human = dep->path;
 		}
+	}
+
+	char* STR_CLEANUP human_w_build_path = NULL;
+
+	if (*dep->build_path != '\0') {
+		asprintf_c(&human_w_build_path, "%s:%s", human, dep->build_path);
+		human = human_w_build_path;
 	}
 
 	pthread_mutex_lock(&logging_lock);
